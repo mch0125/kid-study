@@ -78,6 +78,40 @@ label.l{font-size:13px;color:var(--mute);display:block;margin-bottom:2px}
 .day span{font-size:13px;color:var(--mute);white-space:nowrap}
 .weeksum{margin:12px 0 0;color:var(--mute)}
 .hide{display:none!important}
+.tabs{display:flex;gap:6px;margin:18px 0 0;border-bottom:2px solid var(--line)}
+.tabs button{font:inherit;font-family:Jua,sans-serif;font-size:20px;background:none;border:0;border-bottom:4px solid transparent;margin-bottom:-2px;padding:8px 14px;min-height:44px;color:var(--mute);cursor:pointer}
+.tabs button[aria-selected=true]{color:var(--blue);border-bottom-color:var(--blue)}
+body.stats .datebar,body.stats .board,body.stats #list,body.stats .wrap>.panel,body.stats #addPanel{display:none!important}
+body:not(.stats) #stats,body.nocfg #stats,body.nocfg .tabs{display:none!important}
+.periods{display:flex;flex-wrap:wrap;gap:8px;margin:18px 0}
+.periods .btn[aria-pressed=true]{background:var(--blue);border-color:var(--blue);color:var(--blueInk)}
+.kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:10px}
+.kpi{background:var(--card);border:2px solid var(--line);border-radius:18px;padding:14px 16px}
+.kpi b{display:block;font-family:Jua,sans-serif;font-weight:400;font-size:clamp(30px,6vw,40px);line-height:1.1;color:var(--ink)}
+.kpi span{font-size:14px;color:var(--mute)}
+.kpi.hero{background:var(--blue);border-color:var(--blue)}.kpi.hero b,.kpi.hero span{color:#fff}
+.insight{margin:0;padding-left:20px}.insight li{margin:4px 0}
+.cols{display:flex;align-items:flex-end;gap:2px;height:160px;margin:12px 40px 0 0;border-bottom:1px solid var(--line);position:relative}
+.cols .c{flex:1 1 0;height:100%;display:flex;align-items:flex-end;cursor:default;position:relative}
+.cols .c i{display:block;width:100%;background:var(--blue);border-radius:4px 4px 0 0;min-height:0}
+.cols .c i.zero{background:var(--line);height:3px!important;border-radius:2px}
+.cols .c.off i{background:none}
+.cols .gl{position:absolute;left:0;right:0;border-top:1px dashed var(--line);font-size:12px;color:var(--mute);pointer-events:none}
+.cols .gl span{position:absolute;right:-40px;top:-9px;width:36px;text-align:left}
+.axis{display:flex;justify-content:space-between;font-size:13px;color:var(--mute);margin:4px 40px 0 0}
+.hb{display:grid;grid-template-columns:7.5em minmax(0,1fr) 7.5em;gap:10px;align-items:center;margin:8px 0}
+.hb .tr{height:22px;background:light-dark(#eef2fd,#222b4b);border-radius:6px;overflow:hidden}
+.hb .tr i{display:block;height:100%;background:var(--blue);border-radius:0 4px 4px 0}
+.hb .v{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap;font-size:15px}
+.wd{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:8px;align-items:end;text-align:center}
+.wd .bar{width:60%;margin:0 auto}
+.miss{list-style:none;padding:0;margin:0}.miss li{padding:8px 0;border-bottom:1px solid var(--line);display:flex;gap:10px;flex-wrap:wrap}
+.miss time{color:var(--mute);white-space:nowrap;font-size:15px}
+#tip{position:fixed;z-index:9;pointer-events:none;background:var(--ink);color:var(--bg);font-size:14px;padding:6px 10px;border-radius:8px;white-space:nowrap;display:none}
+details.tbl summary{cursor:pointer;color:var(--blue);margin-top:10px}
+details.tbl table{border-collapse:collapse;width:100%;font-size:14px;margin-top:8px}
+details.tbl td,details.tbl th{border-bottom:1px solid var(--line);padding:4px 6px;text-align:right}
+details.tbl td:first-child,details.tbl th:first-child{text-align:left}
 body.nocfg .board,body.nocfg #list,body.nocfg .panel:not(#setup),body.nocfg .datebar{display:none}
 .confetti{position:fixed;inset:0;pointer-events:none;overflow:hidden;z-index:5}
 .confetti svg{position:absolute;top:-60px;width:34px;animation:fall 2.4s ease-in forwards}
@@ -90,6 +124,8 @@ body.nocfg .board,body.nocfg #list,body.nocfg .panel:not(#setup),body.nocfg .dat
  .foot{grid-column:1/-1}
  .form{grid-template-columns:1fr 1fr}
  .bar{height:90px}
+ .hb{grid-template-columns:4.2em minmax(0,1fr) auto;gap:8px}
+ .hb .v{font-size:14px}
 }
 </style>
 </head>
@@ -102,6 +138,24 @@ body.nocfg .board,body.nocfg #list,body.nocfg .panel:not(#setup),body.nocfg .dat
     <button id="rPar" aria-pressed="false">부모 화면</button>
   </div>
 </header>
+
+<div class="tabs" role="tablist">
+  <button role="tab" id="tJ" aria-selected="true">알림장</button>
+  <button role="tab" id="tS" aria-selected="false">학습 통계</button>
+</div>
+
+<section id="stats">
+  <div class="periods" id="periods" role="group" aria-label="기간">
+    <button class="btn sm" data-p="7">최근 7일</button><button class="btn sm" data-p="30">최근 30일</button><button class="btn sm" data-p="90">최근 3개월</button><button class="btn sm" data-p="month">이번 달</button>
+  </div>
+  <div class="kpis" id="kpis"></div>
+  <section class="panel"><h2>한눈에 보기</h2><ul class="insight" id="insight"></ul></section>
+  <section class="panel"><h2>날짜별 달성률</h2><div class="cols" id="daily"></div><div class="axis" id="dailyAxis"></div>
+    <details class="tbl"><summary>표로 보기</summary><div id="dailyTbl"></div></details></section>
+  <section class="panel"><h2>과목별 달성률</h2><div id="subj"></div></section>
+  <section class="panel"><h2>요일별 달성률</h2><div class="wd" id="wday"></div></section>
+  <section class="panel"><h2>못 끝낸 과제</h2><ul class="miss" id="miss"></ul></section>
+</section>
 
 <div class="datebar">
   <button class="btn sm" id="prev" aria-label="전날">◀</button>
@@ -160,6 +214,7 @@ body.nocfg .board,body.nocfg #list,body.nocfg .panel:not(#setup),body.nocfg .dat
 </section>
 </div>
 <div class="confetti" id="confetti"></div>
+<div id="tip" role="tooltip"></div>
 
 <script>
 {
@@ -210,6 +265,7 @@ function render(){
   if(S.loaded&&S.date===today()){const all=ts.length>0&&done===ts.length;if(all&&!S.wasAll&&!par)burst();S.wasAll=all}
   $("list").innerHTML=ts.map(t=>row(t,par)).join("")||(S.loaded?`<li class="memo">${par?"이 날짜에 등록된 과제가 없어요.":"등록된 과제가 없어요. 부모님께 물어보세요!"}</li>`:"");
   week();
+  if(view==="s")stats();
 }
 
 function row(t,par){
@@ -227,6 +283,60 @@ function row(t,par){
   <div><span class="sub" style="background:${c}">${esc(t.subject||"기타")}</span><span class="ttl">${esc(t.title)}</span>${t.memo?`<div class="memo">${esc(t.memo)}</div>`:""}</div>
   ${chk}${foot?`<div class="foot">${foot}</div>`:""}</li>`;
 }
+
+let view="j",period="30";try{period=localStorage.getItem("ks-period")||"30"}catch(e){}
+function setView(v){view=v;document.body.classList.toggle("stats",v==="s");$("tJ").setAttribute("aria-selected",v==="j");$("tS").setAttribute("aria-selected",v==="s");render()}
+$("tJ").onclick=()=>setView("j");$("tS").onclick=()=>setView("s");
+$("periods").onclick=e=>{const b=e.target.closest("[data-p]");if(b){period=b.dataset.p;try{localStorage.setItem("ks-period",period)}catch(x){}render()}};
+const rate=(d,n)=>n?Math.round(d/n*100):0;
+function stats(){
+  const end=today();let start;
+  if(period==="month")start=end.slice(0,8)+"01";else start=add(end,-(Number(period)-1));
+  document.querySelectorAll("#periods [data-p]").forEach(b=>b.setAttribute("aria-pressed",b.dataset.p===period));
+  const ts=S.tasks.filter(t=>t.date>=start&&t.date<=end),dn=ts.filter(t=>t.done);
+  const days=[];for(let d=start;d<=end;d=add(d,1))days.push(d);
+  const byDay=days.map(d=>{const a=ts.filter(t=>t.date===d),n=a.filter(t=>t.done).length;return{d,n:a.length,done:n,r:rate(n,a.length)}});
+  const active=byDay.filter(x=>x.n);
+  let streak=0;for(let i=byDay.length-1;i>=0;i--){const x=byDay[i];if(!x.n)continue;if(x.done===x.n)streak++;else if(x.d===end)continue;else break}
+  const perfect=active.filter(x=>x.done===x.n).length,stamped=ts.filter(t=>t.checked).length;
+  $("kpis").innerHTML=[["hero",rate(dn.length,ts.length)+"%","전체 달성률"],["",`${dn.length}/${ts.length}`,"완료한 과제"],["",streak+"일","연속 모두 완료"],["",`${perfect}/${active.length}`,"모두 끝낸 날"],["",stamped+"개","받은 확인 도장"]]
+    .map(([c,v,l])=>`<div class="kpi ${c}"><b>${v}</b><span>${l}</span></div>`).join("");
+  // daily columns
+  const per=days.length>40?"":"";
+  $("daily").innerHTML=`<div class="gl" style="bottom:100%"><span>100%</span></div><div class="gl" style="bottom:50%"><span>50%</span></div>`+byDay.map(x=>
+    `<div class="c${x.n?"":" off"}" data-tip="${nice(x.d)} · ${x.n?`${x.n}개 중 ${x.done}개 (${x.r}%)`:"과제 없음"}"><i class="${x.n&&!x.r?"zero":""}" style="height:${x.n?x.r:0}%"></i></div>`).join("");
+  $("daily").style.gap=days.length>40?"1px":"3px";
+  $("dailyAxis").innerHTML=`<span>${nice(start)}</span><span>${nice(end)}</span>`;
+  $("dailyTbl").innerHTML=`<table><tr><th>날짜</th><th>과제</th><th>완료</th><th>달성률</th></tr>${active.slice().reverse().map(x=>`<tr><td>${nice(x.d)}</td><td>${x.n}</td><td>${x.done}</td><td>${x.r}%</td></tr>`).join("")}</table>`;
+  // subjects
+  const sub=SUBJ.map(([n])=>{const a=ts.filter(t=>(t.subject||"기타")===n),d=a.filter(t=>t.done).length;return{n,c:a.length,d,r:rate(d,a.length)}}).filter(x=>x.c).sort((a,b)=>a.r-b.r||b.c-a.c);
+  $("subj").innerHTML=sub.map(x=>`<div class="hb" data-tip="${x.n} · ${x.c}개 중 ${x.d}개 완료"><div><span class="sub" style="background:${COL[x.n]}">${x.n}</span></div><div class="tr"><i style="width:${x.r}%"></i></div><div class="v">${x.r}% · ${x.d}/${x.c}</div></div>`).join("")||`<p class="memo">이 기간에 과제가 없어요.</p>`;
+  // weekdays (Mon first)
+  const wd=[1,2,3,4,5,6,0].map(w=>{const a=ts.filter(t=>parse(t.date).getDay()===w),d=a.filter(t=>t.done).length;return{w,c:a.length,d,r:rate(d,a.length)}});
+  $("wday").innerHTML=wd.map(x=>`<div data-tip="${WD[x.w]}요일 · ${x.c?`${x.c}개 중 ${x.d}개 (${x.r}%)`:"과제 없음"}"><div class="bar"><i class="${x.r===100?"full":""}" style="height:${x.c?Math.max(x.r,3):0}%"></i></div><b class="jua">${WD[x.w]}</b><div class="memo">${x.c?x.r+"%":"–"}</div></div>`).join("");
+  // missed
+  const miss=ts.filter(t=>!t.done&&t.date<end).sort((a,b)=>b.date.localeCompare(a.date)).slice(0,10);
+  $("miss").innerHTML=miss.map(t=>`<li><time>${nice(t.date)}</time><span><span class="sub" style="background:${COL[t.subject]||COL["기타"]}">${esc(t.subject||"기타")}</span>${esc(t.title)}</span></li>`).join("")||`<li class="memo">놓친 과제가 없어요. 멋져요!</li>`;
+  // insights
+  const ins=[];
+  if(!ts.length)ins.push("이 기간에는 아직 과제 기록이 없어요.");
+  else{
+    ins.push(`${active.length}일 동안 과제 ${ts.length}개 중 ${dn.length}개를 끝냈어요 (${rate(dn.length,ts.length)}%).`);
+    const half=Math.floor(active.length/2);
+    if(active.length>=6){const f=active.slice(0,half),l=active.slice(half),sum=a=>a.reduce((s,x)=>[s[0]+x.done,s[1]+x.n],[0,0]),[fd,fn]=sum(f),[ld,ln]=sum(l),diff=rate(ld,ln)-rate(fd,fn);
+      ins.push(Math.abs(diff)<5?"기간 앞쪽과 뒤쪽 달성률이 비슷해요.":diff>0?`최근 달성률이 ${diff}%p 올랐어요.`:`최근 달성률이 ${-diff}%p 내려갔어요.`)}
+    const lowS=sub.filter(x=>x.c>=3)[0],hiS=sub.filter(x=>x.c>=3).slice(-1)[0];
+    if(lowS&&hiS&&lowS!==hiS&&lowS.r<hiS.r)ins.push(`가장 자주 남기는 과목은 ${lowS.n}(${lowS.r}%), 가장 잘 끝내는 과목은 ${hiS.n}(${hiS.r}%)예요.`);
+    const wdc=wd.filter(x=>x.c>=3).sort((a,b)=>a.r-b.r);
+    if(wdc.length>=2&&wdc[0].r<wdc[wdc.length-1].r)ins.push(`${WD[wdc[0].w]}요일 달성률이 가장 낮아요 (${wdc[0].r}%). 그날 과제 양을 살펴보세요.`);
+    const late=dn.filter(t=>t.time&&t.doneAt&&ymd(new Date(t.doneAt))===t.date);
+    if(late.length>=3){const on=late.filter(t=>{const d=new Date(t.doneAt);return pad(d.getHours())+":"+pad(d.getMinutes())<=add2(t.time)}).length;ins.push(`시간을 정한 과제 중 ${rate(on,late.length)}%를 정한 시간 1시간 안에 끝냈어요.`)}
+  }
+  $("insight").innerHTML=ins.map(x=>`<li>${esc(x)}</li>`).join("");
+}
+const add2=t=>{const[h,m]=t.split(":").map(Number);return pad(Math.min(h+1,23))+":"+pad(m)};
+{const tip=$("tip");document.addEventListener("pointerover",e=>{const el=e.target.closest("[data-tip]");if(!el){tip.style.display="none";return}tip.textContent=el.dataset.tip;tip.style.display="block"});
+ document.addEventListener("pointermove",e=>{if(tip.style.display==="block"){const w=tip.offsetWidth;tip.style.left=Math.min(Math.max(8,e.clientX-w/2),innerWidth-w-8)+"px";tip.style.top=(e.clientY-40)+"px"}});}
 
 function week(){
   const d=parse(S.date),mon=add(S.date,-((d.getDay()+6)%7));let tot=0,dn=0;
